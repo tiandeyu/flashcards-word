@@ -6,8 +6,12 @@ word; back = the word only (for recall / tracing). The layout is **double-sided
 mirror-aligned**, so when you flip a sheet you printed double-sided, every back-word
 lands exactly under its picture.
 
-Works for **English** words out of the box (this repo), and the same recipe extends to
-**Chinese hanzi + pinyin** (see the `hanzi-flashcards-word` companion).
+**3,553 Chinese character cards in 36 volumes** are available in Word and PDF.
+Each card pairs an illustration with a character, pinyin and a short example.
+
+[中文分册下载 / Download by volume](references/hanzi-3553/README.md) · [Character index](references/hanzi-3553/总字表.csv) · [GitHub Releases](https://github.com/tiandeyu/flashcards-word/releases/tag/hanzi-3553-v1)
+
+The examples below cover English vocabulary cards.
 
 > 🌏 Chinese readers: see the [中文 README (`README.zh.md`)](README.zh.md).
 
@@ -145,18 +149,9 @@ WORDS = [
 The downloader **md5-collision-checks** at the end; intentional shared images are listed
 as `intentional shared images: [...]` and are fine. Only *unintended* collisions matter.
 
-### Example D — Chinese / pinyin (the companion skill)
-Same layout, but the middle slot carries **pinyin with precomposed diacritics** and the
-font is a CJK face with tonal marks:
-```python
-WORDS = [
-    ("日", "rì",   None),     # None -> hand-drawn card, or
-    ("火", "huǒ",  "🔥"),     # emoji picture
-    ...
-]
-```
-Use a CJK font (`EN_FONT`/`CJK_FONT` → e.g. WenQuanYi Zen Hei / Noto Sans CJK). The rest
-of the pipeline (download → render → .docx + mirror alignment) is identical.
+### Example D — Chinese characters with pinyin
+
+See the [Chinese workflow](references/hanzi-3553/README.md#制作新卡片) for the input CSV, artwork review, Word layout and print verification.
 
 ### Example E — A number card without an emoji (draw it yourself)
 Some items aren't emoji (e.g. the digit 1–10 keycap, custom art). Set the emoji slot to a

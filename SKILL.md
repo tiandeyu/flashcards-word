@@ -1,8 +1,6 @@
 ---
 name: flashcards-word
-description: "Use when the user wants printable word / vocabulary flashcards for a young child (preschool / 5-year-old) as a Word (.docx) file — works for BOTH Chinese (hanzi / pinyin 认字卡) and English (simple words). e.g. '40 simple English words', '4 字 per page four corners', 'double-sided print', front = picture + big label, back = label only for recall/tracing. Builds cut-apart 2x2-grid flashcards with double-sided mirror alignment, emoji artwork, and a fully open-source ready, self-contained script set (Pillow + python-docx + Twemoji)."
-version: 1.0.0
-author: Hermes Agent
+description: "Create printable Chinese character or simple English vocabulary flashcards for young children as Word documents. Chinese fronts use a large colorful illustration with a smaller character and pinyin; English fronts use a picture and word. Supports 2x2 cut-apart cards and long-edge double-sided alignment."
 license: MIT
 metadata:
   hermes:
@@ -13,13 +11,12 @@ metadata:
 # Word / Vocabulary Flashcards as print-ready Word .docx
 
 ## Overview
-Builds a print-ready `.docx` of **word / vocabulary** flashcards for a ~5-year-old. Works
-for **English** (simple words) and, with a pinyin-aware variant, for **Chinese (hanzi)**.
-The bundled `scripts/` ship the English path; the Chinese path follows the same recipe —
-see `hanzi-flashcards-word` for the pinyin-specific variant.
+Builds print-ready `.docx` flashcards for a young child, in English or Chinese.
+The repository includes English scripts and a Chinese hanzi pipeline (`scripts/generate_hanzi.py` and
+`scripts/build_hanzi_docx.py`).
 
 - N words per page arranged in a **2×2 grid (four corners)** using a borderless table.
-- **Front page** = cute illustration (emoji) + the big WORD, per card.
+- **Front page** = a clear illustration plus the word or character; Chinese cards also show pinyin.
 - **Back page** = the same WORD, large on white, for recall / tracing memorization.
 - **Double-sided (long-edge flip) mirror alignment** so each back-word sits exactly
   under its front picture when the sheet is flipped — the part most people get wrong.
@@ -30,17 +27,60 @@ This skill is intentionally **self-contained and open-source ready**: `scripts/`
 complete, dependency-only-on-common-packages pipeline (`Pillow`, `python-docx`, `curl`,
 `rsvg-convert`). `LICENSE` (MIT) and `README.md` are included for publishing to GitHub.
 
-Card artwork is rendered in **Pillow (PIL)** (no image model needed). Word assembly is
-**python-docx**: 1 section per page, one borderless 2×2 table per page, images sized to
-fill each cell.
+Card composition is rendered in **Pillow (PIL)**. For Chinese cards, use colorful raster
+illustrations (generated or supplied images), not emoji text rendered through a system font:
+font fallback can turn emoji into monochrome glyphs or tofu. Word assembly uses
+**python-docx**: one borderless 2×2 table per page, images sized to fill each cell.
 
 ## When to use
+- Chinese character recognition cards with a picture, hanzi, and pinyin.
 - "make 40 simple English words / vocabulary cards for a 5-year-old"
 - "English flashcards, double-sided print, front word+picture, back word only"
 - Any batch of English words → printable, cut-apart flashcards for a preschooler.
 
-Don't use for: pinyin/Chinese cards (use `hanzi-flashcards-word`), plain vocabulary
-lists, adult material, or non-printable output.
+Don't use for plain vocabulary lists, adult material, or non-printable output.
+
+## Chinese hanzi workflow
+- Before choosing a new set, read [`references/generated-terms.json`](references/generated-terms.json).
+  Exclude every listed hanzi and word from the new batch. Check uniqueness within the new batch too.
+- After completing a new batch, append its characters and words to that JSON file so later batches
+  can avoid repeats. Keep the original batch label and add a new batch entry rather than replacing
+  earlier entries.
+- Prefer colorful, recognizable raster illustrations. Use the built-in image-generation tool when
+  available, or user-provided image assets. Keep subjects upright, centered, and visually distinct;
+  do not render emoji characters from a monochrome system font.
+- For the established look, place a large illustration in the upper portion of the card, then a
+  smaller hanzi and pinyin below it. Keep the reverse side simple with a large hanzi for recall.
+- For generated 5×5 sheets with thin gray divider lines, use `HANZI_RULED_GRID=1` and
+  `HANZI_ART_INSET=8` in both the generator and validator to exclude divider remnants.
+  Inspect the extracted pictures for retained subject detail and save these settings with the batch.
+- Run `scripts/validate_hanzi_art.py` for a hanzi batch. It checks CSV uniqueness, image-file
+  coverage, and whether each card uses its indexed sprite cell, then makes labeled review sheets.
+  Check picture meaning against the labels visually; image-order and file checks alone cannot
+  certify that a generated picture depicts the intended concept. Record known mismatches in the
+  batch's `semantic-issues.json` so the validator flags them until they are replaced.
+- For a single-card correction, place the replacement square illustration at
+  `artwork_overrides/override-NNN.png` (zero-based card index, for example
+  `override-000.png`). Both the generator and validator prefer this file over the matching
+  sprite-sheet cell. This avoids regenerating a whole 5×5 sheet and accidentally shifting or
+  changing unrelated cards.
+- For the published set, see [3,553 cards in school order](references/hanzi-3553/README.md).
+  Use the checked-in CSV to look up the book, front page, back page and position.
+  Preserve the original order for reprints. For new cards, skip previously generated terms.
+  Select the reading for the illustrated phrase, especially for polyphonic characters.
+- For a new set, use a fresh directory, UTF-8 CSV and the commands in
+  [the Chinese card guide](references/hanzi-3553/README.md#制作新卡片).
+  Split sets into 100-character files. Preserve the final partial file and mirror blank slots.
+- Keep original illustration proportions. Check the edges of each row in the review sheets.
+  When a separator falls outside the expected grid, extract the complete subject using
+  the actual boundaries and supply an override. Never stretch a cut fragment to fit.
+- Use automatic single spacing for inline images, disable paragraph grid snapping,
+  and leave clearance inside 95 × 135 mm cells. The Chinese builder places a 93 mm
+  wide image at its original aspect ratio. Exact paragraph line heights can cut off
+  the top of the picture in Word even if the embedded image is intact.
+- Reopen the DOCX to verify its media and mirror order. Export through Word and compare the
+  printed pages with their source cards using scripts/verify_hanzi_print.py.
+  Inspect the first and last sheets and any flagged pages before delivery.
 
 ## Quickstart (scripts included, verified working)
 ```bash
@@ -84,7 +124,7 @@ Defaults ship with 40 kid-friendly words across **animals / food / body / colors
 nature / objects**. Keep `len(WORDS)` a multiple of 4 for clean 2×2 pages
 (4 → 1 sheet, 8 → 2, 100 → 25). Keep words unique.
 
-## The 3 core recipes (details in SKILL.md / scripts)
+## English card recipes
 ### 1. Card artwork — aspect must match the on-page cell
 A4 portrait, 10mm margins → usable 190×277mm; a 2×2 cell is 95×138.5mm. Per-card image
 aspect ≈ **95:135**, so `W,H = 1150,1634` (≈0.704). `generate_all.py` renders at 2×
